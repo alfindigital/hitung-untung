@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Tanpa skrip luar, tanpa permintaan keluar. CSP ini juga berlaku saat dibuka lewat file://. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Hitung Untung - Kalkulator Harga, Iklan, Bazar, Paket, dan Titik Impas</title>
+<meta name="description" content="Cek apakah harga, lapak, anggaran iklan, atau paket benar-benar ada untungnya. Lima kalkulator, data tetap di perangkatmu.">
+<meta name="theme-color" content="#24286e">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hitung Untung">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke isi</a>
+
+<header class="top">
+  <a class="brand" href="#/porsi">Hitung <span>Untung</span></a>
+  <nav class="tabs" id="tabs" aria-label="Pilih kalkulator">
+    <a href="#/porsi" data-tab="porsi">Porsi</a>
+    <a href="#/cod" data-tab="cod">Iklan COD</a>
+    <a href="#/bazar" data-tab="bazar">Bazar</a>
+    <a href="#/paket" data-tab="paket">Paket</a>
+    <a href="#/impas" data-tab="impas">Titik impas</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1"><p>Memuat kalkulator...</p></main>
+
+<p class="kaki">Angka yang kamu ketik disimpan di perangkat ini saja, tidak dikirim ke mana pun.</p>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="kaki">Hitung Untung butuh JavaScript aktif di browser untuk jalan.</p></noscript>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
