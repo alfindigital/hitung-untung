@@ -2,7 +2,7 @@
 
 Lima kalkulator kecil untuk warung makan, penjual online, penyedia jasa, dan toko atau apotek kecil di Indonesia. Pertanyaannya satu: harga, lapak, anggaran iklan, atau paket ini benar-benar ada untungnya atau tidak? Semua jalan di browser, tanpa akun.
 
-**Coba langsung:** DEMO_URL
+**Coba langsung:** https://hitung-untung.pages.dev
 
 ## Yang bisa dilakukan
 
