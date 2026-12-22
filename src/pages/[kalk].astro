@@ -1,0 +1,6 @@
+---
+import Kalkulator from '../components/Kalkulator.astro';
+import { HALAMAN } from '../data/halaman.mjs';
+export const getStaticPaths = () => HALAMAN.slice(1).map((h) => ({ params: { kalk: h.jalur.replaceAll('/', '') }, props: { h } }));
+---
+<Kalkulator h={Astro.props.h} />

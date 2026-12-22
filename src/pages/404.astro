@@ -1,0 +1,13 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import { HALAMAN } from '../data/halaman.mjs';
+---
+<Dasar judul="Halaman tidak ditemukan | Hitung Untung" deskripsi="Alamat ini tidak ada di Hitung Untung." jalur="/404.html" indeks={false}>
+  <main id="main" tabindex="-1">
+    <div class="kepala">
+      <h1>Halaman tidak ditemukan</h1>
+      <p class="tanya">Alamat yang kamu buka tidak ada. Pilih kalkulator yang kamu cari:</p>
+    </div>
+    <ul class="lain">{HALAMAN.map((h) => <li><a href={h.jalur}>{h.h1}</a><br>{h.tanya}</li>)}</ul>
+  </main>
+</Dasar>

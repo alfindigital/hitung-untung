@@ -1,0 +1,70 @@
+---
+// Satu halaman kalkulator: formulirnya diisi js/app.js, penjelasannya HTML biasa.
+import Dasar from '../layouts/Dasar.astro';
+import { HALAMAN, SITUS } from '../data/halaman.mjs';
+const { h } = Astro.props;
+// Rp dan angkanya tidak boleh terpisah baris.
+const rapat = (t) => t.replaceAll('Rp ', 'Rp\u00a0');
+const lain = HALAMAN.filter((x) => x !== h);
+const ld = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebApplication',
+    name: h.jalur === '/' ? 'Hitung Untung' : `${h.h1} - Hitung Untung`,
+    url: SITUS + h.jalur, description: h.deskripsi, inLanguage: 'id',
+    applicationCategory: 'BusinessApplication', operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: h.tanyaJawab.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  ...(h.jalur === '/' ? [] : [{
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Hitung Untung', item: `${SITUS}/` },
+      { '@type': 'ListItem', position: 2, name: h.h1, item: SITUS + h.jalur },
+    ],
+  }]),
+];
+---
+<Dasar judul={h.judul} deskripsi={h.deskripsi} jalur={h.jalur} kalk={h.kalk} ld={ld}>
+  <main id="main" tabindex="-1" data-kalk={h.kalk} data-memuat>
+    <div class="kepala">
+      <h1>{h.h1}</h1>
+      <p class="tanya">{h.tanya}</p>
+    </div>
+    <p>Memuat kalkulator...</p>
+    <noscript><p class="awas">Kalkulatornya butuh JavaScript aktif di browser. Rumus dan contohnya tetap bisa dibaca di bawah.</p></noscript>
+  </main>
+
+  <article class="terang">
+    <h2>{h.rumusJudul}</h2>
+    <p class="rumus">{h.rumus}</p>
+    {h.jelas.map((p) => <p>{p}</p>)}
+
+    <h2>Contoh hitungan</h2>
+    <p class="bantu">Angka contoh ini karangan, bukan rata-rata pasar. Tombol Coba contoh di atas memakai isian yang sama.</p>
+    {h.contoh.map((c) => (
+      <section class="cara">
+        <h3>{rapat(`${c.nama}: ${c.hasil}`)}</h3>
+        <ol>{c.cara.map((b) => <li>{rapat(b)}</li>)}</ol>
+      </section>
+    ))}
+
+    {h.tambahan && <Fragment>
+      <h2>{h.tambahan.judul}</h2>
+      <p>{h.tambahan.isi}</p>
+      <ul>{h.tambahan.daftar.map((b) => <li>{rapat(b)}</li>)}</ul>
+    </Fragment>}
+
+    <h2>Yang sering membingungkan</h2>
+    <dl>
+      {h.tanyaJawab.map(([q, a]) => <Fragment><dt>{q}</dt><dd>{rapat(a)}</dd></Fragment>)}
+    </dl>
+
+    <h2>Kalkulator lain</h2>
+    <ul class="lain">
+      {lain.map((x) => <li><a href={x.jalur}>{x.h1}</a><br>{x.tanya}</li>)}
+    </ul>
+  </article>
+</Dasar>

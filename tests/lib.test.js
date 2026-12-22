@@ -248,7 +248,7 @@ test('data tersimpan yang rusak dirapikan', () => {
 const akar = fileURLToPath(new URL('..', import.meta.url));
 const berkas = readdirSync(akar, { recursive: true })
   .map((f) => String(f).replace(/\\/g, '/'))
-  .filter((f) => /\.(js|css|html|md|json|webmanifest)$|_headers$/.test(f) && !/^(\.git|node_modules)\//.test(f));
+  .filter((f) => /\.(m?js|css|astro|html|md|json|webmanifest)$|_headers$/.test(f) && !/^(\.git|\.astro|node_modules|dist)(\/|$)/.test(f));
 const isi = (f) => readFileSync(akar + '/' + f, 'utf8');
 
 test('tidak ada em dash di berkas mana pun', () => {
@@ -256,17 +256,17 @@ test('tidak ada em dash di berkas mana pun', () => {
 });
 
 test('tidak ada innerHTML, permintaan ke luar, atau gaya inline', () => {
-  for (const f of berkas.filter((x) => /^(js\/|index\.html|css\/)/.test(x))) {
+  for (const f of berkas.filter((x) => /^(js\/|css\/)/.test(x))) {
     const t = isi(f);
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(t), f);
     assert.ok(!/https?:\/\/|XMLHttpRequest|sendBeacon|WebSocket|\bfetch\(/.test(t), f);
   }
-  assert.ok(!/\sstyle=/.test(isi('index.html')));
+  for (const f of berkas.filter((x) => x.endsWith('.astro'))) assert.ok(!/\sstyle=|<style|src="https?:/.test(isi(f)), f);
 });
 
 test('service worker menyimpan semua berkas aplikasi', () => {
-  const sw = isi('sw.js');
-  for (const f of ['index.html', 'css/style.css', 'js/app.js', 'js/lib.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png']) {
+  const sw = /const BERKAS = \[([\s\S]*?)\]/.exec(isi('sw.js'))[1];
+  for (const f of ['/', '/css/style.css', '/js/app.js', '/js/lib.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']) {
     assert.ok(sw.includes(`'${f}'`), f);
   }
 });

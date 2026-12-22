@@ -526,15 +526,11 @@ function viewImpas(s) {
 
 // ---------- kerangka ----------
 
-const HALAMAN = {
-  porsi: ['Sisa per porsi', 'Harga segini, tiap porsi masih sisa berapa?', viewPorsi],
-  cod: ['Batas iklan COD', 'Iklan paling mahal berapa sebelum jualan COD kamu rugi?', viewCod],
-  bazar: ['Hitung bazar', 'Harus laku berapa porsi supaya sewa lapak tertutup?', viewBazar],
-  paket: ['Banding paket', 'Paket mana yang sebenarnya lebih murah setelah biaya wajib?', viewPaket],
-  impas: ['Titik impas toko', 'Omzet berapa supaya toko atau apotek tidak nombok?', viewImpas],
-};
-
-let aktif = 'porsi';
+// Tiap kalkulator punya halaman sendiri. Judul dan pertanyaannya ditulis di src/data/halaman.mjs.
+const VIEW = { porsi: viewPorsi, cod: viewCod, bazar: viewBazar, paket: viewPaket, impas: viewImpas };
+const aktif = main.dataset.kalk;
+const judul = $('h1').textContent;
+const tanyaan = $('.tanya').textContent;
 
 const adaIsian = (kalk) => JSON.stringify(state[kalk]) !== JSON.stringify(L.KOSONG_AWAL[kalk]());
 
@@ -550,10 +546,9 @@ function ganti(data, tanya) {
 // Bangun ulang halaman aktif. fokus: id elemen yang difokuskan sesudahnya.
 function ulang(fokus) {
   simpan(aktif);
-  const [judul, tanya, view] = HALAMAN[aktif];
   const dipegang = document.activeElement;
   const teksTombol = dipegang?.tagName === 'BUTTON' ? dipegang.textContent : null;
-  const { form, gambar } = view(state[aktif]);
+  const { form, gambar } = VIEW[aktif](state[aktif]);
   const badan = el('div', {
     oninput: () => { simpan(aktif); gambar(); },
     onchange: () => { simpan(aktif); gambar(); },
@@ -561,7 +556,7 @@ function ulang(fokus) {
   main.replaceChildren(
     el('div', { class: 'kepala' },
       el('h1', {}, judul),
-      el('p', { class: 'tanya' }, tanya),
+      el('p', { class: 'tanya' }, tanyaan),
       el('div', { class: 'aksi' },
         tombol('Coba contoh', () => ganti(L.CONTOH[aktif](), 'Isianmu di kalkulator ini akan diganti contoh. Lanjut?'), 'btn--utama'),
         tombol('Kosongkan', () => ganti(L.KOSONG_AWAL[aktif](), 'Hapus semua isian di kalkulator ini?'))),
@@ -575,27 +570,23 @@ function ulang(fokus) {
   else if (teksTombol) ([...main.querySelectorAll('button')].find((b) => b.textContent === teksTombol) || main).focus({ preventScroll: true });
 }
 
-function rute() {
-  const nama = location.hash.replace(/^#\//, '');
-  aktif = Object.hasOwn(HALAMAN, nama) ? nama : 'porsi';
-  for (const a of document.querySelectorAll('#tabs a')) {
-    if (a.dataset.tab === aktif) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  }
-  document.title = `${HALAMAN[aktif][0]} - Hitung Untung`;
-  terbuka.clear();
+// Versi pertama memakai satu halaman dengan alamat #/cod. Tautan yang sudah tersebar tetap jalan.
+const ALAMAT_LAMA = { '#/cod': '/iklan-cod/', '#/bazar': '/bazar/', '#/paket': '/banding-paket/', '#/impas': '/titik-impas/' };
+function pindahDariAlamatLama() {
+  const tujuan = ALAMAT_LAMA[location.hash];
+  if (!tujuan || tujuan === location.pathname) return false;
+  location.replace(tujuan);
+  return true;
+}
+window.addEventListener('hashchange', pindahDariAlamatLama);
+
+if (!pindahDariAlamatLama()) {
+  state[aktif] = muat(aktif);
+  $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
   ulang();
+  delete main.dataset.memuat;
 }
 
-for (const k of Object.keys(HALAMAN)) state[k] = muat(k);
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#main') return; // tautan lewati ke isi
-  rute();
-  window.scrollTo(0, 0);
-});
-$('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
-rute();
-
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* tanpa mode offline */ });
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => { /* tanpa mode offline */ });
 }

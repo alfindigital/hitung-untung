@@ -30,12 +30,14 @@ Tiap kalkulator punya tombol **Coba contoh** dan tiap hasil punya **Cara hitungn
 
 ## Jalankan di komputer sendiri
 
-Butuh Node.js 20 atau lebih baru, hanya untuk server lokal dan tes. Aplikasinya sendiri tanpa dependensi.
+Butuh Node.js 22 atau lebih baru. Kalkulatornya (`js/`) tanpa dependensi. Halamannya dirakit dengan Astro jadi HTML biasa di `dist/`.
 
 ```
 git clone https://github.com/alfindigital/hitung-untung.git
 cd hitung-untung
-npm start        # buka http://localhost:8080
+npm ci
+npm start        # rakit, lalu buka http://localhost:8080
+npm run build    # rakit ke dist/ dan periksa hasilnya
 npm test         # tes unit (node:test)
 ```
 
@@ -44,6 +46,13 @@ Service worker hanya aktif lewat `http://localhost` atau HTTPS.
 ## Tes
 
 Tes unit ada di `tests/lib.test.js`: contoh acuan tiap kalkulator, pembulatan, isian kosong, nol, minus, dan tidak valid, potongan persen dibanding Rp, titik impas yang mustahil, porsi kelompok yang tidak 100%, dan cara membaca angka. Logika murni ada di `js/lib.js`; antarmuka di `js/app.js`.
+
+## Mengubah isi
+
+- Judul, rumus, contoh, dan tanya jawab tiap halaman ada di `src/data/halaman.mjs`. Angka contohnya dihitung `js/lib.js` saat dirakit.
+- Kalau berkas aplikasi atau daftar halaman berubah, naikkan `VERSI` di `sw.js`.
+- `tools/check-dist.mjs` menggagalkan `npm run build` kalau ada tautan putus, halaman tanpa isi, atau daftar offline yang basi.
+- Yang dipasang ke Cloudflare Pages adalah `dist/`, bukan folder utama.
 
 ## Batasan yang perlu kamu tahu
 
